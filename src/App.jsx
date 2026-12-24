@@ -5,6 +5,7 @@ import LoginPage from './pages/LoginPage';
 import ManagerPage from './pages/ManagerPage';
 import MISPage from './pages/MISPage';
 import CEOPage from './pages/CEOPage';
+import ProfileError from './components/shared/ProfileError';
 import LoadingSpinner from './components/shared/LoadingSpinner';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -12,7 +13,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   if (loading) return <LoadingSpinner fullScreen />;
   if (!user) return <Navigate to="/login" replace />;
-  if (!profile) return <LoadingSpinner fullScreen message="Loading profile..." />;
+  if (!profile) return <ProfileError />;
   if (allowedRoles && !allowedRoles.includes(profile.role)) {
     return <Navigate to={`/${profile.role}`} replace />;
   }
@@ -20,9 +21,10 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 };
 
 const RoleRedirect = () => {
-  const { profile, loading } = useAuth();
+  const { user, profile, loading } = useAuth();
   if (loading) return <LoadingSpinner fullScreen />;
-  if (!profile) return <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!profile) return <ProfileError />;
   return <Navigate to={`/${profile.role}`} replace />;
 };
 

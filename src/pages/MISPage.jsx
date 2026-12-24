@@ -47,6 +47,7 @@ export default function MISPage() {
   const [fetchLoading, setFetchLoading] = useState(true);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const [recordsError, setRecordsError] = useState('');
   const [activeTab, setActiveTab] = useState('form');
 
   const now = new Date();
@@ -74,13 +75,15 @@ export default function MISPage() {
   }, []); // eslint-disable-line
 
   const loadStores = async () => {
-    const { data } = await getStores();
+    const { data, error: err } = await getStores();
+    if (err) setError(`Could not load stores: ${err.message}`);
     if (data) setStores(data);
   };
 
   const loadRecords = async () => {
     setFetchLoading(true);
-    const { data } = await getPerformance();
+    const { data, error: err } = await getPerformance();
+    setRecordsError(err ? `Could not load records: ${err.message}` : '');
     if (data) setRecords(data);
     setFetchLoading(false);
   };
@@ -111,7 +114,7 @@ export default function MISPage() {
       submitted_by: user.id,
     };
 
-    const { data, error: err } = await submitPerformance(payload);
+    const { error: err } = await submitPerformance(payload);
 
     if (err) {
       setError(err.message);
@@ -346,6 +349,10 @@ export default function MISPage() {
               <div className="py-12 text-center text-slate-400">
                 <div className="w-6 h-6 border-2 border-slate-200 border-t-brand-500 rounded-full animate-spin mx-auto mb-2" />
                 Loading records...
+              </div>
+            ) : recordsError ? (
+              <div className="m-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
+                ⚠️ {recordsError}
               </div>
             ) : records.length === 0 ? (
               <div className="py-12 text-center text-slate-400">

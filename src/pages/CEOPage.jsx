@@ -21,6 +21,7 @@ const YEAR = getYear(new Date());
 
 export default function CEOPage() {
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [lastUpdated, setLastUpdated] = useState(null);
   const [activeSection, setActiveSection] = useState('overview');
 
@@ -43,7 +44,9 @@ export default function CEOPage() {
     if (rankRes.data) setRanking(rankRes.data);
     if (weekRes.data) setWeekly(weekRes.data);
 
-    setLastUpdated(new Date());
+    const failed = [attRes, monthRes, rankRes, weekRes].find(r => r.error);
+    setError(failed ? `Some data could not be loaded: ${failed.error.message}` : '');
+    if (!failed) setLastUpdated(new Date());
     setLoading(false);
   }, []);
 
@@ -114,6 +117,12 @@ export default function CEOPage() {
           <span className="hidden sm:inline">Refresh</span>
         </button>
       </div>
+
+      {error && (
+        <div className="mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
+          ⚠️ {error}
+        </div>
+      )}
 
       {/* OVERVIEW */}
       {activeSection === 'overview' && (

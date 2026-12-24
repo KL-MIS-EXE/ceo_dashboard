@@ -25,6 +25,7 @@ export default function ManagerPage() {
   const [fetchLoading, setFetchLoading] = useState(true);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const [recordsError, setRecordsError] = useState('');
   const [activeTab, setActiveTab] = useState('form');
 
   const today = format(new Date(), 'yyyy-MM-dd');
@@ -46,13 +47,15 @@ export default function ManagerPage() {
   }, []); // eslint-disable-line
 
   const loadStores = async () => {
-    const { data } = await getStores();
+    const { data, error: err } = await getStores();
+    if (err) setError(`Could not load stores: ${err.message}`);
     if (data) setStores(data);
   };
 
   const loadRecords = async () => {
     setFetchLoading(true);
-    const { data } = await getAttendance({ store: profile?.store });
+    const { data, error: err } = await getAttendance({ store: profile?.store });
+    setRecordsError(err ? `Could not load records: ${err.message}` : '');
     if (data) setRecords(data);
     setFetchLoading(false);
   };
@@ -71,7 +74,7 @@ export default function ManagerPage() {
     setLoading(true);
     setError('');
 
-    const { data, error: err } = await submitAttendance({
+    const { error: err } = await submitAttendance({
       ...form,
       submitted_by: user.id,
     });
@@ -302,6 +305,10 @@ export default function ManagerPage() {
               <div className="py-12 text-center text-slate-400">
                 <div className="w-6 h-6 border-2 border-slate-200 border-t-brand-500 rounded-full animate-spin mx-auto mb-2" />
                 Loading records...
+              </div>
+            ) : recordsError ? (
+              <div className="m-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
+                ⚠️ {recordsError}
               </div>
             ) : records.length === 0 ? (
               <div className="py-12 text-center text-slate-400">

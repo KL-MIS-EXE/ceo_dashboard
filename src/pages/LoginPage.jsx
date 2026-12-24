@@ -27,7 +27,7 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError('');
-    const { data, error } = await signIn(form.email, form.password);
+    const { error } = await signIn(form.email, form.password);
     if (error) {
       setError(error.message);
       setLoading(false);

@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+  LineChart, Line,
   Legend, Cell
 } from 'recharts';
 
@@ -30,12 +30,15 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function WeeklyTargetChart({ data, loading }) {
   if (loading) return <ChartSkeleton title="📈 Weekly Targets" />;
 
-  const chartData = (data || []).slice(-8).map(d => ({
-    name: `W${d.week}`,
-    Target: d.target,
-    Achievement: d.achievement,
-    'Achievement %': parseFloat(d.achievement_percent) || 0,
-  }));
+  // One bar pair per week (all stores combined), oldest to newest, last 8 weeks
+  const byWeek = {};
+  (data || []).forEach(d => {
+    const key = d.year * 100 + d.week;
+    if (!byWeek[key]) byWeek[key] = { key, name: `W${d.week}`, Target: 0, Achievement: 0 };
+    byWeek[key].Target += parseFloat(d.target) || 0;
+    byWeek[key].Achievement += parseFloat(d.achievement) || 0;
+  });
+  const chartData = Object.values(byWeek).sort((a, b) => a.key - b.key).slice(-8);
 
   return (
     <div className="card">
@@ -105,7 +108,7 @@ export function AchievementLineChart({ data, loading }) {
 
   const chartData = (data || [])
     .map(d => ({
-      name: `${MONTHS[d.month - 1]?.slice(0, 3)} W${d.week}`,
+      name: d.week ? `${MONTHS[d.month - 1]} W${d.week}` : MONTHS[d.month - 1],
       Conversion: parseFloat(d.avg_conversion) || 0,
       ATV: parseFloat(d.avg_atv) || 0,
       UPT: parseFloat(d.avg_upt) || 0,
